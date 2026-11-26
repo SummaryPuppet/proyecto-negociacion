@@ -91,8 +91,8 @@ class ProfileScreen extends StatelessWidget {
           _SettingsTile(
             icon: Icons.notifications_outlined,
             title: 'Notificaciones',
-            subtitle: 'Preferencias de avisos',
-            onTap: () => showAppSnackBar(context, 'Notificaciones (pendiente)'),
+            subtitle: 'Ver y gestionar notificaciones',
+            onTap: () => context.push('/notifications'),
           ),
 
           _SettingsTile(

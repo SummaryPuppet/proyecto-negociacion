@@ -10,6 +10,7 @@ import 'package:repartojusto/features/groups/application/group_providers.dart';
 import 'package:repartojusto/features/groups/data/group_repository.dart';
 import 'package:repartojusto/features/groups/domain/app_group.dart';
 import 'package:repartojusto/features/projects/application/project_providers.dart';
+import 'package:repartojusto/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:repartojusto/features/projects/domain/project.dart';
 
 class GroupDetailScreen extends ConsumerStatefulWidget {
@@ -137,6 +138,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                 const PopupMenuItem(value: 'delete', child: Text('Eliminar grupo')),
               ],
             ),
+          const NotificationBellButton(),
           if (!isTeacher)
             IconButton(
               icon: const Icon(Icons.logout),

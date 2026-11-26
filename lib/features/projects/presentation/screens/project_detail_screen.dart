@@ -14,6 +14,7 @@ import 'package:repartojusto/features/projects/domain/project.dart';
 import 'package:repartojusto/features/tasks/application/task_providers.dart';
 import 'package:repartojusto/features/tasks/data/task_repository.dart';
 import 'package:repartojusto/features/tasks/domain/task.dart';
+import 'package:repartojusto/features/notifications/presentation/widgets/notification_bell_button.dart';
 
 class ProjectDetailScreen extends ConsumerStatefulWidget {
   const ProjectDetailScreen({
@@ -163,6 +164,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
             tooltip: 'Equidad',
           ),
+          const NotificationBellButton(),
           if (isTeacher)
             PopupMenuButton<String>(
               onSelected: (value) => _handleAction(context, value, projectAsync.value),

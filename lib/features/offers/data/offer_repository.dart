@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:repartojusto/features/offers/domain/offer.dart';
+import 'package:repartojusto/features/notifications/data/notification_repository.dart';
 import 'package:repartojusto/core/errors/app_error.dart';
 
 class OfferRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final NotificationRepository _notificationRepository = NotificationRepository();
 
   CollectionReference<Map<String, dynamic>> _offersCollection({
     required String groupId,
@@ -51,6 +53,31 @@ class OfferRepository {
     required String groupId,
   }) {
     return _firestore.collection('groups').doc(groupId).collection('activity');
+  }
+
+  /// Obtiene IDs de árbitros (líder + docente) del grupo
+  Future<List<String>> _getArbitratorIds({
+    required String groupId,
+  }) async {
+    final groupDoc = await _firestore.collection('groups').doc(groupId).get();
+    if (!groupDoc.exists) return [];
+    final data = groupDoc.data()!;
+    final ids = <String>[];
+    final teacherId = data['teacherId'] as String?;
+    final leaderId = data['leaderId'] as String?;
+    if (teacherId != null && teacherId.isNotEmpty) ids.add(teacherId);
+    if (leaderId != null && leaderId.isNotEmpty && leaderId != teacherId) ids.add(leaderId);
+    return ids;
+  }
+
+  /// Obtiene memberIds del grupo
+  Future<List<String>> _getMemberIds({
+    required String groupId,
+  }) async {
+    final groupDoc = await _firestore.collection('groups').doc(groupId).get();
+    if (!groupDoc.exists) return [];
+    final data = groupDoc.data()!;
+    return List<String>.from(data['memberIds'] ?? []);
   }
 
   /// Guarda una oferta nueva o una contraoferta.
@@ -120,6 +147,27 @@ class OfferRepository {
         },
       );
 
+      // Notificar a árbitros (líder/docente) si es oferta nueva (no contraoferta)
+      if (parentOfferId == null) {
+        // Obtener título de la tarea y nombre del estudiante
+        final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+        final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+        final userDoc = await _firestore.collection('users').doc(authorId).get();
+        final studentName = userDoc.data()?['name'] as String? ?? 'Estudiante';
+
+        final arbitratorIds = await _getArbitratorIds(groupId: groupId);
+        if (arbitratorIds.isNotEmpty) {
+          await _notificationRepository.notifyOfferReceived(
+            groupId: groupId,
+            projectId: projectId,
+            taskId: taskId,
+            taskTitle: taskTitle,
+            studentName: studentName,
+            arbitratorIds: arbitratorIds,
+          );
+        }
+      }
+
       return Success(offer);
     } on FirebaseException catch (e) {
       return Failure(mapToAppError(e, StackTrace.current));
@@ -186,6 +234,31 @@ class OfferRepository {
           'vote': vote,
         },
       );
+
+      // Notificar al autor de la oferta
+      final offerSnap = await _offerDoc(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        offerId: offerId,
+      ).get();
+      if (offerSnap.exists) {
+        final offer = Offer.fromJson(offerSnap.data()!);
+        final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+        final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+        final userDoc = await _firestore.collection('users').doc(voterId).get();
+        final voterName = userDoc.data()?['name'] as String? ?? 'Alguien';
+
+        await _notificationRepository.notifyOfferVoted(
+          groupId: groupId,
+          projectId: projectId,
+          taskId: taskId,
+          taskTitle: taskTitle,
+          authorId: offer.authorId,
+          voterName: voterName,
+          approved: vote == 'approve',
+        );
+      }
 
       return const Success(null);
     } on FirebaseException catch (e) {
@@ -305,6 +378,56 @@ class OfferRepository {
         },
       );
 
+      // Notificar al autor de la oferta aprobada
+      final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+      final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+
+      await _notificationRepository.notifyOfferResolved(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        authorId: offer.authorId,
+        accepted: true,
+      );
+
+      // Notificar a autores de ofertas rechazadas
+      for (final doc in otherOffersSnap.docs) {
+        if (doc.id != offerId) {
+          final otherOffer = Offer.fromJson(doc.data());
+          await _notificationRepository.notifyOfferResolved(
+            groupId: groupId,
+            projectId: projectId,
+            taskId: taskId,
+            taskTitle: taskTitle,
+            authorId: otherOffer.authorId,
+            accepted: false,
+          );
+        }
+      }
+
+      // Notificar a autores de contraofertas rechazadas
+      for (final doc in counterOffersSnap.docs) {
+        final counterOffer = Offer.fromJson(doc.data());
+        await _notificationRepository.notifyOfferResolved(
+          groupId: groupId,
+          projectId: projectId,
+          taskId: taskId,
+          taskTitle: taskTitle,
+          authorId: counterOffer.authorId,
+          accepted: false,
+        );
+      }
+
+      // Notificar al estudiante asignado (task_assigned)
+      await _notificationRepository.notifyTaskAssigned(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        studentId: offer.authorId,
+      );
+
       return const Success(null);
     } on FirebaseException catch (e) {
       return Failure(mapToAppError(e, StackTrace.current));
@@ -410,6 +533,56 @@ class OfferRepository {
           'reason': reason,
           'assigneeId': offer.authorId,
         },
+      );
+
+      // Notificar al autor de la oferta forzada (aceptada)
+      final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+      final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+
+      await _notificationRepository.notifyOfferResolved(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        authorId: offer.authorId,
+        accepted: true,
+      );
+
+      // Notificar a autores de ofertas rechazadas
+      for (final doc in otherOffersSnap.docs) {
+        if (doc.id != offerId) {
+          final otherOffer = Offer.fromJson(doc.data());
+          await _notificationRepository.notifyOfferResolved(
+            groupId: groupId,
+            projectId: projectId,
+            taskId: taskId,
+            taskTitle: taskTitle,
+            authorId: otherOffer.authorId,
+            accepted: false,
+          );
+        }
+      }
+
+      // Notificar a autores de contraofertas rechazadas
+      for (final doc in counterOffersSnap.docs) {
+        final counterOffer = Offer.fromJson(doc.data());
+        await _notificationRepository.notifyOfferResolved(
+          groupId: groupId,
+          projectId: projectId,
+          taskId: taskId,
+          taskTitle: taskTitle,
+          authorId: counterOffer.authorId,
+          accepted: false,
+        );
+      }
+
+      // Notificar al estudiante asignado (task_assigned)
+      await _notificationRepository.notifyTaskAssigned(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        studentId: offer.authorId,
       );
 
       return const Success(null);
@@ -532,6 +705,59 @@ class OfferRepository {
         },
       );
 
+      // Notificar al autor de la contraoferta (aceptada)
+      final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+      final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+      final studentDoc = await _firestore.collection('users').doc(studentId).get();
+      final studentName = studentDoc.data()?['name'] as String? ?? 'Estudiante';
+
+      await _notificationRepository.notifyOfferResolved(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        authorId: counterOffer.authorId,
+        accepted: true,
+      );
+
+      // Notificar al autor de la oferta original (rechazada)
+      final parentOfferSnap = await parentOfferRef.get();
+      if (parentOfferSnap.exists) {
+        final parentOffer = Offer.fromJson(parentOfferSnap.data()!);
+        await _notificationRepository.notifyOfferResolved(
+          groupId: groupId,
+          projectId: projectId,
+          taskId: taskId,
+          taskTitle: taskTitle,
+          authorId: parentOffer.authorId,
+          accepted: false,
+        );
+      }
+
+      // Notificar a autores de otras contraofertas rechazadas
+      for (final doc in otherCountersSnap.docs) {
+        if (doc.id != counterOfferId) {
+          final otherCounter = Offer.fromJson(doc.data());
+          await _notificationRepository.notifyOfferResolved(
+            groupId: groupId,
+            projectId: projectId,
+            taskId: taskId,
+            taskTitle: taskTitle,
+            authorId: otherCounter.authorId,
+            accepted: false,
+          );
+        }
+      }
+
+      // Notificar al nuevo asignado (task_assigned)
+      await _notificationRepository.notifyTaskAssigned(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        studentId: counterOffer.authorId,
+      );
+
       return const Success(null);
     } on FirebaseException catch (e) {
       return Failure(mapToAppError(e, StackTrace.current));
@@ -594,6 +820,19 @@ class OfferRepository {
           'counterOfferId': counterOfferId,
           'taskId': taskId,
         },
+      );
+
+      // Notificar al autor de la contraoferta (rechazada)
+      final taskDoc = await _taskDoc(groupId: groupId, projectId: projectId, taskId: taskId).get();
+      final taskTitle = taskDoc.data()?['titulo'] as String? ?? 'Tarea';
+
+      await _notificationRepository.notifyOfferResolved(
+        groupId: groupId,
+        projectId: projectId,
+        taskId: taskId,
+        taskTitle: taskTitle,
+        authorId: counterOffer.authorId,
+        accepted: false,
       );
 
       return const Success(null);

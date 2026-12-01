@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/widgets/common_widgets.dart';
+import '../../../../../core/widgets/assistant_entry.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../../../../core/providers/theme_provider.dart';
 import 'skills_availability_screen.dart';
@@ -91,8 +92,8 @@ class ProfileScreen extends StatelessWidget {
           _SettingsTile(
             icon: Icons.notifications_outlined,
             title: 'Notificaciones',
-            subtitle: 'Preferencias de avisos',
-            onTap: () => showAppSnackBar(context, 'Notificaciones (pendiente)'),
+            subtitle: 'Ver y gestionar notificaciones',
+            onTap: () => context.push('/notifications'),
           ),
 
           _SettingsTile(
@@ -109,6 +110,8 @@ class ProfileScreen extends StatelessWidget {
             subtitle: 'Español (predeterminado)',
             onTap: () {},
           ),
+
+          const AssistantTile(),
 
           const SizedBox(height: 16),
 

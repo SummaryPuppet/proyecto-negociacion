@@ -9,6 +9,7 @@ import 'package:repartojusto/core/errors/app_error.dart';
 import 'package:repartojusto/features/projects/application/project_providers.dart';
 import 'package:repartojusto/features/projects/domain/project.dart';
 import 'package:repartojusto/features/auth/application/auth_providers.dart';
+import 'package:repartojusto/features/notifications/presentation/widgets/notification_bell_button.dart';
 
 class ProjectsListScreen extends ConsumerWidget {
   const ProjectsListScreen({super.key, required this.groupId});
@@ -30,6 +31,7 @@ class ProjectsListScreen extends ConsumerWidget {
               onPressed: () => context.go('/groups/$groupId/projects/create'),
               tooltip: 'Crear proyecto',
             ),
+          const NotificationBellButton(),
         ],
       ),
       body: projectsAsync.when(

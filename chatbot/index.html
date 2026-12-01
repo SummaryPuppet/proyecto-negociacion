@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Asistente IA para RepartoJusto: negociación y reparto equitativo de tareas entre estudiantes">
+  <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <title>RepartoJusto — Asistente de negociación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand" aria-label="RepartoJusto inicio">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true" width="32" height="32">
+          <rect x="2" y="12" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="2" y1="20" x2="30" y2="20" stroke="currentColor" stroke-width="2"/>
+          <line x1="10" y1="12" x2="10" y2="30" stroke="currentColor" stroke-width="2"/>
+          <line x1="22" y1="12" x2="22" y2="30" stroke="currentColor" stroke-width="2"/>
+          <circle cx="6" cy="16" r="2" fill="currentColor"/>
+          <circle cx="18" cy="16" r="2" fill="currentColor"/>
+          <circle cx="26" cy="16" r="2" fill="currentColor"/>
+          <circle cx="6" cy="24" r="2" fill="currentColor"/>
+          <circle cx="18" cy="24" r="2" fill="currentColor"/>
+          <circle cx="26" cy="24" r="2" fill="currentColor"/>
+        </svg>
+        <span class="brand-text">RepartoJusto</span>
+      </div>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="https://github.com/SummaryPuppet/proyecto-negociacion" target="_blank" rel="noopener" class="nav-link">GitHub</a>
+        <a href="https://summarypuppet.github.io/proyecto-negociacion/" class="nav-link nav-link--app">Abrir app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="main-content" role="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title" class="hero-title">Asistente de negociación y reparto de tareas</h1>
+        <p class="hero-subtitle">¿Dudas sobre cómo repartir el trabajo? Pregunta al asistente: conoce las reglas de ofertas, votación y equidad.</p>
+
+        <div class="hero-cards" role="list" aria-label="Temas principales">
+          <article class="hero-card" role="listitem">
+            <div class="hero-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="hero-card-title">Ofertas y votación</h3>
+            <p class="hero-card-desc">Puntos, horas, motivación. El grupo vota; el jefe tiene voto doble.</p>
+          </article>
+          <article class="hero-card" role="listitem">
+            <div class="hero-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="hero-card-title">Cuota justa</h3>
+            <p class="hero-card-desc">Puntos totales ÷ alumnos. Aviso obligatorio al superar +20 %.</p>
+          </article>
+          <article class="hero-card" role="listitem">
+            <div class="hero-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="hero-card-title">Árbitro docente</h3>
+            <p class="hero-card-desc">Veto y asignación forzada para resolver empates.</p>
+          </article>
+        </div>
+
+        <div class="hero-cta">
+          <button id="openChatBtn" class="btn btn--primary btn--large" aria-haspopup="dialog" aria-label="Abrir asistente IA">
+            <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Hablar con el asistente</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="container">
+        <p class="footer-note">Este asistente usa IA y puede cometer errores. No accede a tus datos reales de Firebase.</p>
+        <p class="footer-links"><a href="https://github.com/SummaryPuppet/proyecto-negociacion" target="_blank" rel="noopener">Código abierto en GitHub</a> · <a href="https://summarypuppet.github.io/proyecto-negociacion/">App RepartoJusto</a></p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Chat Widget (dialog) -->
+  <dialog id="chatDialog" class="chat-dialog" aria-modal="true" aria-labelledby="chatDialogTitle">
+    <div class="chat-dialog-inner">
+      <header class="chat-header">
+        <h2 id="chatDialogTitle" class="chat-title">Asistente IA</h2>
+        <div class="chat-header-actions">
+          <span id="contextChip" class="context-chip" hidden aria-live="polite"></span>
+          <button id="clearChatBtn" class="icon-btn" aria-label="Limpiar conversación" title="Limpiar conversación">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="closeChatBtn" class="icon-btn" aria-label="Cerrar asistente" title="Cerrar">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Conversación"></div>
+
+      <div id="typingIndicator" class="typing-indicator" hidden aria-live="polite" aria-label="El asistente está escribiendo">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+
+      <form id="chatForm" class="chat-form" aria-label="Enviar mensaje">
+        <div class="suggested-chips" id="suggestedChips" role="list" aria-label="Preguntas sugeridas"></div>
+        <div class="chat-input-wrapper">
+          <textarea id="chatInput" class="chat-input" placeholder="Escribe tu pregunta…" rows="1" aria-label="Tu mensaje" autocomplete="off" spellcheck="true"></textarea>
+          <button type="submit" id="sendBtn" class="icon-btn icon-btn--primary" aria-label="Enviar" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Floating chat button (when dialog closed) -->
+  <button id="chatFab" class="chat-fab" aria-label="Abrir asistente IA" aria-haspopup="dialog" hidden>
+    <svg class="fab-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="fab-badge" aria-hidden="true" hidden></span>
+  </button>
+
+  <script src="config.js"></script>
+  <script src="context.js"></script>
+  <script src="prompt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

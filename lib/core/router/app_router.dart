@@ -14,6 +14,7 @@ import '../../features/projects/presentation/screens/project_detail_screen.dart'
 import '../../features/tasks/presentation/screens/task_detail_screen.dart';
 import '../../features/offers/presentation/screens/offer_form_screen.dart';
 import '../../features/fairness/presentation/screens/fairness_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 
 import '../../features/auth/application/auth_providers.dart';
@@ -183,6 +184,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         name: 'profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+
+      // Notificaciones
+      GoRoute(
+        path: '/notifications',
+        name: 'notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import 'package:repartojusto/core/theme/app_theme.dart';
 import 'package:repartojusto/core/widgets/common_widgets.dart';
+import 'package:repartojusto/core/widgets/assistant_entry.dart';
+import 'package:repartojusto/core/config/app_links.dart';
 import 'package:repartojusto/core/utils/utils.dart';
 import 'package:repartojusto/core/errors/app_error.dart';
 import 'package:repartojusto/features/auth/application/auth_providers.dart';
@@ -14,6 +16,9 @@ import 'package:repartojusto/features/projects/domain/project.dart';
 import 'package:repartojusto/features/tasks/application/task_providers.dart';
 import 'package:repartojusto/features/tasks/data/task_repository.dart';
 import 'package:repartojusto/features/tasks/domain/task.dart';
+import 'package:repartojusto/features/groups/domain/app_group.dart';
+import 'package:repartojusto/features/groups/application/group_providers.dart';
+import 'package:repartojusto/features/notifications/presentation/widgets/notification_bell_button.dart';
 
 class ProjectDetailScreen extends ConsumerStatefulWidget {
   const ProjectDetailScreen({
@@ -147,6 +152,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     final projectAsync = ref.watch(projectProvider(params));
     final tasksAsync = ref.watch(tasksProvider(params));
     final isTeacher = ref.watch(isProjectTeacherProvider(params));
+    final groupAsync = ref.watch(groupProvider(widget.groupId));
 
     return Scaffold(
       appBar: AppBar(
@@ -163,6 +169,28 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
             tooltip: 'Equidad',
           ),
+          groupAsync.when(
+            data: (group) => projectAsync.when(
+              data: (project) => tasksAsync.when(
+                data: (tasks) {
+                  if (project == null) return const SizedBox.shrink();
+                  final uri = chatbotUriForProject(
+                    group: group!,
+                    project: project,
+                    tasks: tasks,
+                  );
+                  return AssistantContextButton(uri: uri);
+                },
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+              ),
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => const SizedBox.shrink(),
+          ),
+          const NotificationBellButton(),
           if (isTeacher)
             PopupMenuButton<String>(
               onSelected: (value) => _handleAction(context, value, projectAsync.value),

@@ -12,6 +12,7 @@ import 'package:repartojusto/features/tasks/application/task_providers.dart';
 import 'package:repartojusto/features/tasks/domain/task.dart';
 
 import 'offer_list.dart';
+import 'package:repartojusto/features/notifications/presentation/widgets/notification_bell_button.dart';
 
 class TaskDetailScreen extends ConsumerWidget {
   const TaskDetailScreen({
@@ -41,6 +42,7 @@ class TaskDetailScreen extends ConsumerWidget {
           error: (_, __) => const Text('Error'),
         ),
         actions: [
+          const NotificationBellButton(),
           if (isTeacher)
             PopupMenuButton<String>(
               onSelected: (value) => _handleAction(context, ref, value),

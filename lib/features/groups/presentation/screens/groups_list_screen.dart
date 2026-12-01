@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:repartojusto/core/widgets/common_widgets.dart';
+import 'package:repartojusto/core/widgets/assistant_entry.dart';
 import 'package:repartojusto/core/utils/utils.dart';
 import 'package:repartojusto/core/errors/app_error.dart';
 import 'package:repartojusto/features/auth/application/auth_providers.dart';
@@ -57,21 +58,37 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
   }
 
   Widget _buildList(BuildContext context, List<AppGroup> groups) {
+    final showAssistantCard = true; // Siempre mostrar la tarjeta del asistente
+
     if (groups.isEmpty) {
-      return EmptyState(
-        icon: Icons.group_outlined,
-        title: 'No tienes grupos aún',
-        message: 'Crea un grupo nuevo o únete a uno existente con un código de invitación.',
-        actionLabel: 'Crear grupo',
-        onAction: () => _showCreateDialog(context),
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        children: [
+          if (showAssistantCard) const AssistantCard(),
+          if (showAssistantCard) const SizedBox(height: 16),
+          EmptyState(
+            icon: Icons.group_outlined,
+            title: 'No tienes grupos aún',
+            message: 'Crea un grupo nuevo o únete a uno existente con un código de invitación.',
+            actionLabel: 'Crear grupo',
+            onAction: () => _showCreateDialog(context),
+          ),
+        ],
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 100),
-      itemCount: groups.length,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+      itemCount: groups.length + (showAssistantCard ? 1 : 0),
       itemBuilder: (context, index) {
-        final group = groups[index];
+        if (showAssistantCard && index == 0) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 16),
+            child: AssistantCard(),
+          );
+        }
+        final groupIndex = showAssistantCard ? index - 1 : index;
+        final group = groups[groupIndex];
         return AppCard(
           onTap: () => context.go('/groups/${group.id}'),
           child: Row(

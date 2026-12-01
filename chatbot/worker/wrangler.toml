@@ -1,0 +1,19 @@
+name = "repartojusto-chatbot-proxy"
+main = "src/index.js"
+compatibility_date = "2024-11-27"
+
+[vars]
+# Cambia estos valores sin redeploy de código
+ALLOWED_MODELS = "meta-llama/llama-3.2-3b-instruct:free,google/gemma-2-9b-it:free"
+DEFAULT_MODEL = "meta-llama/llama-3.2-3b-instruct:free"
+MAX_TOKENS = "600"
+TEMPERATURE = "0.4"
+
+# Rate limiting (peticiones por minuto por IP)
+RATE_LIMIT_PER_MINUTE = "30"
+
+# OpenRouter
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
+# HTTP-Referer y X-Title para OpenRouter
+HTTP_REFERER = "https://summarypuppet.github.io/proyecto-negociacion/"
+X_TITLE = "RepartoJusto Asistente"

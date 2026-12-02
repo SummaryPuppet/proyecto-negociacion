@@ -34,6 +34,8 @@ window.CHATBOT_CONFIG = {
       unauthorized: 'Error de autenticación del servicio IA.',
       quota: 'Límite de uso alcanzado. Intenta más tarde.',
       rateLimited: 'Demasiadas peticiones. Espera un minuto.',
+      config: 'El asistente está mal configurado. Avisa al equipo.',
+      empty: 'El modelo no devolvió respuesta. Inténtalo otra vez.',
       generic: 'Ha ocurrido un error. Inténtalo de nuevo.',
     },
     contextChip: {

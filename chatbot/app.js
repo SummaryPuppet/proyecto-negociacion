@@ -271,7 +271,9 @@
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || `HTTP ${response.status}`);
+        // Incluir detail del Worker para diagnóstico preciso
+        const msg = [err.error, err.detail].filter(Boolean).join(' — ');
+        throw new Error(msg || `HTTP ${response.status}`);
       }
 
       // Leer SSE
@@ -320,8 +322,18 @@
         }
       }
 
-      saveHistory();
-      updateSuggestedChips(false);
+      // Si el stream terminó pero no hay contenido (solo reasoning tokens), avisar
+      if (!assistantContent.trim()) {
+        const cfg = window.CHATBOT_CONFIG?.strings?.errors || {};
+        appendAssistantError(cfg.empty || 'El modelo no devolvió respuesta. Inténtalo otra vez.');
+        if (state.messages[assistantIndex]?.content === '') {
+          state.messages.pop();
+        }
+        if (bubbleEl?.parentElement) bubbleEl.parentElement.remove();
+      } else {
+        saveHistory();
+        updateSuggestedChips(false);
+      }
 
     } catch (err) {
       console.error('Chat error:', err);
@@ -347,6 +359,7 @@
     if (lower.includes('402') || lower.includes('quota') || lower.includes('crédito')) return cfg.quota;
     if (lower.includes('429') || lower.includes('rate') || lower.includes('demasiad')) return cfg.rateLimited;
     if (lower.includes('network') || lower.includes('fetch') || lower.includes('conexi')) return cfg.network;
+    if (lower.includes('modelo no permitido') || lower.includes('mal configurad')) return cfg.config;
     return cfg.generic;
   }
 

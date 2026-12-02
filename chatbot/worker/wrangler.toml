@@ -10,9 +10,10 @@ id = "727ac921b0fb4ef7897e1baa00421690"
 # Cambia estos valores sin redeploy de código
 # Router gratuito de OpenRouter (selecciona modelos free automáticamente)
 # Modelos específicos baros/gratis como fallback
+# DEFAULT_MODEL usa modelo no-reasoning para evitar que se coman tokens pensando
 ALLOWED_MODELS = "openrouter/free,openrouter/auto,meta-llama/llama-3.1-8b-instruct,microsoft/phi-3-mini-128k-instruct,qwen/qwen-2.5-7b-instruct,mistralai/mistral-7b-instruct"
-DEFAULT_MODEL = "openrouter/free"
-MAX_TOKENS = "1000"
+DEFAULT_MODEL = "meta-llama/llama-3.1-8b-instruct"
+MAX_TOKENS = "2000"
 TEMPERATURE = "0.4"
 
 # Rate limiting (peticiones por minuto por IP)

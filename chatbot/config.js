@@ -6,8 +6,8 @@ window.CHATBOT_CONFIG = {
   // URL del Worker (cambiar al deployar)
   workerUrl: 'https://repartojusto-chatbot-proxy.adrianm-sv.workers.dev/chat',
 
-  // Modelo por defecto (debe coincidir con ALLOWED_MODELS del Worker)
-  defaultModel: 'meta-llama/llama-3.2-3b-instruct:free',
+  // Modelo por defecto (router gratuito de OpenRouter; el Worker lo ignora y usa el suyo)
+  defaultModel: 'openrouter/free',
 
   // Límites de UI
   maxHistoryMessages: 20,

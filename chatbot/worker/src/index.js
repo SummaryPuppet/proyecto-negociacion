@@ -4,6 +4,7 @@
  * - Inyecta system prompt + contexto en servidor
  * - Streaming SSE passthrough
  * - Rate limiting por IP (KV)
+ * - Fallback automático entre modelos permitidos
  */
 export default {
   async fetch(request, env, ctx) {
@@ -64,12 +65,9 @@ export default {
       }
     }
 
-    // Modelos permitidos
+    // Modelos permitidos (el servidor elige; el cliente no puede forzar modelos)
     const allowedModels = (env.ALLOWED_MODELS || '').split(',').map(m => m.trim());
-    const model = body.model || env.DEFAULT_MODEL || 'meta-llama/llama-3.2-3b-instruct:free';
-    if (!allowedModels.includes(model)) {
-      return jsonResponse({ error: 'Modelo no permitido' }, 400);
-    }
+    const primaryModel = env.DEFAULT_MODEL || allowedModels[0] || 'openrouter/free';
 
     // Construir messages con system prompt + contexto (inyectado en servidor)
     const systemPrompt = buildSystemPrompt(body.context);
@@ -78,32 +76,18 @@ export default {
       ...body.messages.filter(m => m.role !== 'system'), // descartar system del cliente
     ];
 
-    // Llamar a OpenRouter con streaming
-    const openRouterRes = await fetch(env.OPENROUTER_BASE_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': env.HTTP_REFERER || 'https://summarypuppet.github.io/proyecto-negociacion/',
-        'X-Title': env.X_TITLE || 'RepartoJusto Asistente',
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        max_tokens: parseInt(env.MAX_TOKENS || '600', 10),
-        temperature: parseFloat(env.TEMPERATURE || '0.4'),
-        stream: true,
-      }),
-    });
+    // Llamar a OpenRouter con fallback en cadena
+    const openRouterRes = await callOpenRouterWithFallback(env, allowedModels, primaryModel, messages);
 
     if (!openRouterRes.ok) {
       const errText = await openRouterRes.text();
-      console.error('OpenRouter error:', openRouterRes.status, errText);
+      console.error('OpenRouter error (all models failed):', openRouterRes.status, errText);
       return jsonResponse({
         error: 'Error del proveedor de IA',
         detail: openRouterRes.status === 401 ? 'Clave inválida'
           : openRouterRes.status === 402 ? 'Sin créditos'
           : openRouterRes.status === 429 ? 'Límite de velocidad'
+          : openRouterRes.status >= 500 ? 'Servidor saturado, reintenta en un momento'
           : 'Error interno',
       }, 502);
     }
@@ -152,10 +136,10 @@ ${escapeXml(context)}
 
 function escapeXml(str) {
   return String(str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 }
 
@@ -200,4 +184,56 @@ function jsonResponse(data, status) {
       'Access-Control-Allow-Origin': '*',
     },
   });
+}
+
+/**
+ * Llama a OpenRouter probando modelos en orden hasta que uno funciona.
+ * Devuelve la Response del primer éxito, o la del último fallo.
+ */
+async function callOpenRouterWithFallback(env, allowedModels, primaryModel, messages) {
+  const modelsToTry = [primaryModel, ...allowedModels.filter(m => m !== primaryModel)];
+  let lastErrorResponse = null;
+
+  for (const model of modelsToTry) {
+    try {
+      const res = await fetch(env.OPENROUTER_BASE_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': env.HTTP_REFERER || 'https://summarypuppet.github.io/proyecto-negociacion/',
+          'X-Title': env.X_TITLE || 'RepartoJusto Asistente',
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: parseInt(env.MAX_TOKENS || '1000', 10),
+          temperature: parseFloat(env.TEMPERATURE || '0.4'),
+          stream: true,
+          reasoning: { exclude: true }, // modelos de razonamiento no se coman tokens pensando
+        }),
+      });
+
+      if (res.ok) {
+        return res;
+      }
+
+      // Guardar error para devolverlo si todos fallan
+      lastErrorResponse = res;
+
+      // Si es 401/402 (clave/créditos), no reintentar con otros modelos
+      if (res.status === 401 || res.status === 402) {
+        break;
+      }
+
+      // 404/429/5xx → probar siguiente modelo
+      const errText = await res.text();
+      console.warn(`Model ${model} failed (${res.status}), trying next:`, errText);
+    } catch (e) {
+      console.error(`Model ${model} threw:`, e);
+      // Error de red/timeout → probar siguiente
+    }
+  }
+
+  return lastErrorResponse || new Response(JSON.stringify({ error: 'No models available' }), { status: 503 });
 }

@@ -22,6 +22,7 @@ Documentos relacionados fuera de `docs/`:
 - [`../AGENTS.md`](../AGENTS.md) — notas rápidas en inglés para agentes/programadores.
 - [`../plan.md`](../plan.md) — especificación de producto **intencionada**: sus reglas de negocio siguen siendo la referencia de dominio, pero su modelo de datos y su checklist de fases **no coinciden con el código** (ver [estado-y-limitaciones](estado-y-limitaciones.md)).
 - [`../firestore.rules`](../firestore.rules) — reglas de seguridad de Firestore (fuente de verdad de permisos; su despliegue no está registrado en el repo).
+- [`../chatbot/README.md`](../chatbot/README.md) — documentación del sitio estático del chatbot (GitHub Pages, layout móvil, parámetro `?ctx=`).
 
 ## Mapa del repo
 
@@ -31,6 +32,14 @@ proyecto-negociacion/
 ├── AGENTS.md                    notas para agentes (en inglés)
 ├── plan.md                      especificación de producto (intención, no realidad)
 ├── docs/                        ← esta documentación
+├── chatbot/                     ← sitio estático (GitHub Pages)
+│   ├── index.html               hero + dialog + FAB
+│   ├── styles.css               design system (@layer, tokens, responsive)
+│   ├── config.js                workerUrl, strings, límites
+│   ├── context.js               parsing ?ctx= (base64url v1)
+│   ├── prompt.js                system prompt → Worker
+│   ├── app.js                   lógica principal (IIFE, vanilla ES)
+│   └── worker/                  Cloudflare Worker (publicación aparte)
 ├── pubspec.yaml                 deps: riverpod, go_router, firebase, freezed, fl_chart…
 ├── analysis_options.yaml        flutter_lints por defecto, sin reglas extra
 ├── firebase.json                config FlutterFire; NO referencia firestore.rules

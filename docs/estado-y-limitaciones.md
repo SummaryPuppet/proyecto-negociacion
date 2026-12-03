@@ -159,3 +159,34 @@ Además, hay acciones que **no** llevan comentario `TODO` pero anuncian fases: �
 8. **Dependencias sin uso** (`shared_preferences`, `flutter_local_notifications`): ¿implementar tema persistido + avisos locales o quitarlas del `pubspec`?
 9. **Fases pendientes**: ofertas/votación (fase 3) y comentarios/equidad/notificaciones reales (fase 4) siguen sin empezar más allá de la UI.
 10. **Corregir los 3 errores actuales de `app_router.dart`** (edición en curso no confirmada) para volver a un árbol compilable.
+
+---
+
+## 8. Chatbot (GitHub Pages)
+
+### Bug corregido (2026-12-02)
+
+**Síntoma:** En el móvil, abriendo el asistente desde la app (pestaña in-app / Custom Tab), se veía el chat pero **no el campo para escribir**. En portátil, entrando directo a la URL, sí aparecía.
+
+**Causa raíz:** `100vh` ≠ alto visible en Chrome Android / Custom Tab. El diálogo medía `100vh` (viewport "grande"); el formulario quedaba con su borde inferior en `y = 100vh`; la franja que se come la barra del navegador tapaba justo el input. `overflow: hidden` en `.chat-dialog-inner` impedía hacer scroll para rescatar el campo.
+
+**Fix aplicado (Fases 1–2 del plan):**
+- `height: 100dvh` con fallback `100vh` en `.chat-dialog`.
+- Scroll **solo** en `.chat-messages` (`flex: 1; min-height: 0; overflow-y: auto`).
+- `visualViewport` API para ajustar el diálogo al teclado virtual (≤499px).
+- `interactive-widget=resizes-content` en `<meta name="viewport">`.
+- `body.chat-open { overflow: hidden; }` para bloquear scroll de fondo.
+- Autofoco **solo** en puntero fino (`hover: hover and pointer: fine`).
+- `[hidden] { display: none !important; }` para que gane a `display: flex` de componentes.
+- Chips en móvil: `flex-wrap: nowrap; overflow-x: auto`.
+- Escritorio: panel centrado 420px máx, 720px alto máx.
+
+### Limitaciones vigentes
+
+| # | Limitación | Evidencia |
+|---|---|---|
+| 1 | **Sin tests de UI en CI** | `scripts/chatbot-layout-check.js` corre local (requiere Edge), no en GitHub Actions |
+| 2 | `node_modules/` y `nul` sin trackear en la raíz | `git status` los muestra como `??` |
+| 3 | Árbol con cambios sin confirmar en `lib/` | Arrastra ediciones de otras sesiones (`app_router.dart`, `login_screen.dart`, etc.) |
+| 4 | Viewport fijo en Edge headless (`~518px`) | El test automatizado simula móvil elevando el breakpoint a 600px; verificación real solo en dispositivo (Fase 7) |
+| 5 | Worker URL hardcodeada en `config.js` | Cambiar al deployar; no hay variable de entorno en Pages |

@@ -42,3 +42,15 @@ flutter run -d <android-device>  # or -d chrome
 - All user-facing strings are Spanish; keep new UI text Spanish. `lib/core/utils/utils.dart` holds `AppFormatters` plus top-level helpers `isValidEmail`, `isStrongPassword`, and `generateJoinCode` (reuse them instead of re-implementing).
 - `main.dart` also clamps `textScaler` to 0.85–1.3 and follows system light/dark theme; local notifications are stubbed out (the init call is commented).
 - Most non-auth/groups/projects/tasks screens are mock/TODO UIs — don't assume Firestore wiring exists there.
+
+## Chatbot (`chatbot/`)
+
+Static site (HTML/CSS/JS vanilla) published to GitHub Pages via `.github/workflows/pages.yml` on push to `main` touching `chatbot/**`.
+
+**Local preview:** `npx --yes serve chatbot` (or `python -m http.server -d chatbot`).
+
+**Key constraint — Mobile viewport:** The composer was invisible on mobile because `100vh` ≠ visible height in Chrome Android/Custom Tab. **Fix:** `height: 100dvh` + `visualViewport` API for virtual keyboard adjustment + `interactive-widget=resizes-content` in viewport meta. **Never go back to `100vh` for the dialog panel.**
+
+**Automated layout check:** `node scripts/chatbot-layout-check.js` (requires Edge). Tests desktop layout at fixed viewport (~518px) and mobile layout by temporarily raising CSS breakpoint.
+
+**Context parameter:** `?ctx=<base64url>` (v1) with fields `grupo`, `proyecto`, `puntosTotales`, `miembros`, `tareas[]`, `truncado`. Injected into system prompt via Worker.

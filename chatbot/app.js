@@ -15,6 +15,43 @@
     unreadCount: 0,
   };
 
+  // --- Viewport móvil: alto visible real y teclado virtual ---
+  let viewportCleanup = null;
+  const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  function syncViewportHeight() {
+    const dialog = els.chatDialog;
+    const vv = window.visualViewport;
+    if (!dialog || !dialog.open || !vv) return;
+    if (!window.matchMedia('(max-width: 499px)').matches) {
+      dialog.style.height = ''; dialog.style.top = ''; dialog.style.bottom = '';
+      return;
+    }
+    dialog.style.top = vv.offsetTop + 'px';
+    dialog.style.bottom = 'auto';
+    dialog.style.height = vv.height + 'px';
+  }
+
+  function startViewportSync() {
+    const vv = window.visualViewport;
+    if (!vv || viewportCleanup) return;
+    vv.addEventListener('resize', syncViewportHeight);
+    vv.addEventListener('scroll', syncViewportHeight);
+    window.addEventListener('orientationchange', syncViewportHeight);
+    viewportCleanup = () => {
+      vv.removeEventListener('resize', syncViewportHeight);
+      vv.removeEventListener('scroll', syncViewportHeight);
+      window.removeEventListener('orientationchange', syncViewportHeight);
+      if (els.chatDialog) {
+        els.chatDialog.style.height = ''; els.chatDialog.style.top = ''; els.chatDialog.style.bottom = '';
+      }
+      viewportCleanup = null;
+    };
+    syncViewportHeight();
+  }
+
+  function stopViewportSync() { viewportCleanup?.(); }
+
   // ============================================================
   // DOM refs
   // ============================================================
@@ -458,17 +495,19 @@
   function openChat() {
     els.chatDialog.showModal();
     els.chatFab.hidden = true;
-    els.chatInput.focus();
+    document.body.classList.add('chat-open');
     state.unreadCount = 0;
     updateFabBadge();
-    // Trap focus
-    const focusable = els.chatDialog.querySelectorAll('button, textarea, [href]');
-    if (focusable.length) focusable[0].focus();
+    startViewportSync();
+    if (!isTouchDevice) els.chatInput.focus();   // en táctil no forzamos el teclado
+    // OJO: no llamar a focusable[0].focus() — pisaba el foco del textarea
   }
 
   function closeChat() {
     els.chatDialog.close();
     els.chatFab.hidden = false;
+    document.body.classList.remove('chat-open');
+    stopViewportSync();
   }
 
   function updateFabBadge() {
@@ -502,12 +541,15 @@
     els.chatForm?.addEventListener('submit', handleSend);
     els.chatInput?.addEventListener('input', handleInput);
     els.chatInput?.addEventListener('keydown', handleKeydown);
+    els.chatInput?.addEventListener('focus', () => {
+      setTimeout(() => els.chatInput.scrollIntoView({ block: 'nearest' }), 250);
+    });
 
     // Dialog events
     els.chatDialog?.addEventListener('close', () => {
-      if (els.chatDialog.returnValue === 'cancel') {
-        // Usuario presionó ESC o click en backdrop
-      }
+      document.body.classList.remove('chat-open');
+      stopViewportSync();
+      if (!els.chatDialog.open) els.chatFab.hidden = false;
     });
 
     // Focus trap simple en dialog
